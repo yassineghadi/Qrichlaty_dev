@@ -1,0 +1,80 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 2,
+  "settings": {
+    "appearanceTools": true,
+    "color": {
+      "defaultDuotone": false,
+      "defaultGradients": false,
+      "palette": [
+        {
+          "slug": "ivory-background",
+          "name": "Ivory background",
+          "color": "#FEFBF6"
+        },
+        {
+          "slug": "warm-ivory",
+          "name": "Warm ivory",
+          "color": "#F5F0E8"
+        },
+        {
+          "slug": "cream-card",
+          "name": "Cream card",
+          "color": "#FFFDF8"
+        },
+        {
+          "slug": "espresso",
+          "name": "Espresso",
+          "color": "#2C1810"
+        },
+        {
+          "slug": "antique-gold",
+          "name": "Antique gold",
+          "color": "#C9A84C"
+        },
+        {
+          "slug": "soft-sand",
+          "name": "Soft sand",
+          "color": "#E9DFC9"
+        }
+      ]
+    },
+    "layout": {
+      "contentSize": "760px",
+      "wideSize": "1220px"
+    },
+    "spacing": {
+      "units": ["px", "rem", "%", "vw"]
+    },
+    "typography": {
+      "fluid": true,
+      "fontFamilies": [
+        {
+          "slug": "body",
+          "name": "Qrichlaty body",
+          "fontFamily": "Poppins, 'Segoe UI', Arial, sans-serif"
+        },
+        {
+          "slug": "heading",
+          "name": "Qrichlaty heading",
+          "fontFamily": "'Playfair Display', Georgia, 'Times New Roman', serif"
+        },
+        {
+          "slug": "arabic",
+          "name": "Qrichlaty Arabic",
+          "fontFamily": "Amiri, 'Traditional Arabic', serif"
+        }
+      ]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "#FEFBF6",
+      "text": "#2C1810"
+    },
+    "typography": {
+      "fontFamily": "var:preset|font-family|body",
+      "lineHeight": "1.6"
+    }
+  }
+}

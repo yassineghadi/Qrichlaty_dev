@@ -1,0 +1,549 @@
+{
+  "generatedAt": "2026-07-06T21:50:57.866Z",
+  "baseUrl": "http://localhost:8888",
+  "viewports": [
+    {
+      "width": 1440,
+      "metrics": {
+        "documentWidth": 1440,
+        "viewportWidth": 1440,
+        "horizontalOverflow": false,
+        "htmlLang": "en-US",
+        "h1Count": 1,
+        "duplicateIds": [],
+        "namelessInteractive": 0,
+        "imagesWithoutAlt": 0,
+        "brokenHashLinks": [],
+        "unsafeBlankLinks": [],
+        "mainLandmarks": 1,
+        "sectionOrnaments": 0,
+        "footerOrnaments": 0,
+        "packCards": 3,
+        "selectedPackCards": 1,
+        "cardWeightSelectors": 0,
+        "formWeightCount": 3,
+        "formWeightPressedCount": 1,
+        "carouselSlides": [
+          1,
+          1,
+          1
+        ],
+        "carouselActiveSlides": [
+          1,
+          1,
+          1
+        ],
+        "quickOrderForms": 1,
+        "quickOrderRequiredFields": 4,
+        "bilingualFieldLabels": 9,
+        "arabicReassurance": true,
+        "redundantTrustPanels": 0,
+        "buttonsWithShadow": 0,
+        "headerPosition": "sticky",
+        "menuToggleVisible": false,
+        "navVisible": true,
+        "ctaContentActionOverlap": false,
+        "ctaButtonInsideCard": true,
+        "reducedMotionRule": true
+      },
+      "menu": {
+        "tested": false
+      },
+      "quickOrderCheck": {
+        "tested": false
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "width": 1254,
+      "metrics": {
+        "documentWidth": 1254,
+        "viewportWidth": 1254,
+        "horizontalOverflow": false,
+        "htmlLang": "en-US",
+        "h1Count": 1,
+        "duplicateIds": [],
+        "namelessInteractive": 0,
+        "imagesWithoutAlt": 0,
+        "brokenHashLinks": [],
+        "unsafeBlankLinks": [],
+        "mainLandmarks": 1,
+        "sectionOrnaments": 0,
+        "footerOrnaments": 0,
+        "packCards": 3,
+        "selectedPackCards": 1,
+        "cardWeightSelectors": 0,
+        "formWeightCount": 3,
+        "formWeightPressedCount": 1,
+        "carouselSlides": [
+          1,
+          1,
+          1
+        ],
+        "carouselActiveSlides": [
+          1,
+          1,
+          1
+        ],
+        "quickOrderForms": 1,
+        "quickOrderRequiredFields": 4,
+        "bilingualFieldLabels": 9,
+        "arabicReassurance": true,
+        "redundantTrustPanels": 0,
+        "buttonsWithShadow": 0,
+        "headerPosition": "sticky",
+        "menuToggleVisible": false,
+        "navVisible": true,
+        "ctaContentActionOverlap": false,
+        "ctaButtonInsideCard": true,
+        "reducedMotionRule": true
+      },
+      "menu": {
+        "tested": false
+      },
+      "quickOrderCheck": {
+        "tested": true,
+        "activeWeightBeforeHover": "rgb(185, 122, 32)",
+        "activeWeightOnHover": "rgb(185, 122, 32)",
+        "selectedCards": 1,
+        "packSelect": "1",
+        "orderLines": 2,
+        "orderLineText": "Mixed Pack / مشكل\n2.5 kg × 2\n840 DH\nRetirer\nSalty Pack / مالح\n1 Kg × 1\n165 DH\nRetirer",
+        "summaryTotal": "1.005 DH",
+        "emptyValidationErrors": 4,
+        "openedWhileInvalid": "",
+        "openedUrl": "https://wa.me/212600000000?text=Salam%20Qrichlaty%2C%20je%20veux%20confirmer%20une%20commande%3A%0AR%C3%A9f%C3%A9rence%3A%20QR-TEST-00001%0APacks%3A%0A1.%20Mixed%20Pack%20%E2%80%94%202.5%20kg%20%C3%97%202%20%E2%80%94%20840%20DH%0A2.%20Salty%20Pack%20%E2%80%94%201%20Kg%20%C3%97%201%20%E2%80%94%20165%20DH%0ANom%3A%20Test%20Qrichlaty%0AT%C3%A9l%C3%A9phone%3A%2006%2012%2034%2056%2078%0AVille%3A%20Casablanca%0AAdresse%3A%20Quartier%20test%2C%20rue%201%0ATotal%3A%201.005%20DH%0APaiement%3A%20%C3%A0%20la%20livraison",
+        "message": "Salam Qrichlaty, je veux confirmer une commande:\nRéférence: QR-TEST-00001\nPacks:\n1. Mixed Pack — 2.5 kg × 2 — 840 DH\n2. Salty Pack — 1 Kg × 1 — 165 DH\nNom: Test Qrichlaty\nTéléphone: 06 12 34 56 78\nVille: Casablanca\nAdresse: Quartier test, rue 1\nTotal: 1.005 DH\nPaiement: à la livraison"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "width": 1024,
+      "metrics": {
+        "documentWidth": 1024,
+        "viewportWidth": 1024,
+        "horizontalOverflow": false,
+        "htmlLang": "en-US",
+        "h1Count": 1,
+        "duplicateIds": [],
+        "namelessInteractive": 0,
+        "imagesWithoutAlt": 0,
+        "brokenHashLinks": [],
+        "unsafeBlankLinks": [],
+        "mainLandmarks": 1,
+        "sectionOrnaments": 0,
+        "footerOrnaments": 0,
+        "packCards": 3,
+        "selectedPackCards": 1,
+        "cardWeightSelectors": 0,
+        "formWeightCount": 3,
+        "formWeightPressedCount": 1,
+        "carouselSlides": [
+          1,
+          1,
+          1
+        ],
+        "carouselActiveSlides": [
+          1,
+          1,
+          1
+        ],
+        "quickOrderForms": 1,
+        "quickOrderRequiredFields": 4,
+        "bilingualFieldLabels": 9,
+        "arabicReassurance": true,
+        "redundantTrustPanels": 0,
+        "buttonsWithShadow": 0,
+        "headerPosition": "sticky",
+        "menuToggleVisible": false,
+        "navVisible": true,
+        "ctaContentActionOverlap": false,
+        "ctaButtonInsideCard": true,
+        "reducedMotionRule": true
+      },
+      "menu": {
+        "tested": false
+      },
+      "quickOrderCheck": {
+        "tested": false
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "width": 910,
+      "metrics": {
+        "documentWidth": 910,
+        "viewportWidth": 910,
+        "horizontalOverflow": false,
+        "htmlLang": "en-US",
+        "h1Count": 1,
+        "duplicateIds": [],
+        "namelessInteractive": 0,
+        "imagesWithoutAlt": 0,
+        "brokenHashLinks": [],
+        "unsafeBlankLinks": [],
+        "mainLandmarks": 1,
+        "sectionOrnaments": 0,
+        "footerOrnaments": 0,
+        "packCards": 3,
+        "selectedPackCards": 1,
+        "cardWeightSelectors": 0,
+        "formWeightCount": 3,
+        "formWeightPressedCount": 1,
+        "carouselSlides": [
+          1,
+          1,
+          1
+        ],
+        "carouselActiveSlides": [
+          1,
+          1,
+          1
+        ],
+        "quickOrderForms": 1,
+        "quickOrderRequiredFields": 4,
+        "bilingualFieldLabels": 9,
+        "arabicReassurance": true,
+        "redundantTrustPanels": 0,
+        "buttonsWithShadow": 0,
+        "headerPosition": "sticky",
+        "menuToggleVisible": false,
+        "navVisible": true,
+        "ctaContentActionOverlap": false,
+        "ctaButtonInsideCard": true,
+        "reducedMotionRule": true
+      },
+      "menu": {
+        "tested": false
+      },
+      "quickOrderCheck": {
+        "tested": false
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "width": 900,
+      "metrics": {
+        "documentWidth": 900,
+        "viewportWidth": 900,
+        "horizontalOverflow": false,
+        "htmlLang": "en-US",
+        "h1Count": 1,
+        "duplicateIds": [],
+        "namelessInteractive": 0,
+        "imagesWithoutAlt": 0,
+        "brokenHashLinks": [],
+        "unsafeBlankLinks": [],
+        "mainLandmarks": 1,
+        "sectionOrnaments": 0,
+        "footerOrnaments": 0,
+        "packCards": 3,
+        "selectedPackCards": 1,
+        "cardWeightSelectors": 0,
+        "formWeightCount": 3,
+        "formWeightPressedCount": 1,
+        "carouselSlides": [
+          1,
+          1,
+          1
+        ],
+        "carouselActiveSlides": [
+          1,
+          1,
+          1
+        ],
+        "quickOrderForms": 1,
+        "quickOrderRequiredFields": 4,
+        "bilingualFieldLabels": 9,
+        "arabicReassurance": true,
+        "redundantTrustPanels": 0,
+        "buttonsWithShadow": 0,
+        "headerPosition": "sticky",
+        "menuToggleVisible": true,
+        "navVisible": false,
+        "ctaContentActionOverlap": false,
+        "ctaButtonInsideCard": true,
+        "reducedMotionRule": true
+      },
+      "menu": {
+        "tested": true,
+        "openExpanded": "true",
+        "openDataset": "true",
+        "fullWidth": true,
+        "closedExpanded": "false",
+        "focusReturned": true
+      },
+      "quickOrderCheck": {
+        "tested": false
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "width": 858,
+      "metrics": {
+        "documentWidth": 858,
+        "viewportWidth": 858,
+        "horizontalOverflow": false,
+        "htmlLang": "en-US",
+        "h1Count": 1,
+        "duplicateIds": [],
+        "namelessInteractive": 0,
+        "imagesWithoutAlt": 0,
+        "brokenHashLinks": [],
+        "unsafeBlankLinks": [],
+        "mainLandmarks": 1,
+        "sectionOrnaments": 0,
+        "footerOrnaments": 0,
+        "packCards": 3,
+        "selectedPackCards": 1,
+        "cardWeightSelectors": 0,
+        "formWeightCount": 3,
+        "formWeightPressedCount": 1,
+        "carouselSlides": [
+          1,
+          1,
+          1
+        ],
+        "carouselActiveSlides": [
+          1,
+          1,
+          1
+        ],
+        "quickOrderForms": 1,
+        "quickOrderRequiredFields": 4,
+        "bilingualFieldLabels": 9,
+        "arabicReassurance": true,
+        "redundantTrustPanels": 0,
+        "buttonsWithShadow": 0,
+        "headerPosition": "sticky",
+        "menuToggleVisible": true,
+        "navVisible": false,
+        "ctaContentActionOverlap": false,
+        "ctaButtonInsideCard": true,
+        "reducedMotionRule": true
+      },
+      "menu": {
+        "tested": true,
+        "openExpanded": "true",
+        "openDataset": "true",
+        "fullWidth": true,
+        "closedExpanded": "false",
+        "focusReturned": true
+      },
+      "quickOrderCheck": {
+        "tested": false
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "width": 768,
+      "metrics": {
+        "documentWidth": 768,
+        "viewportWidth": 768,
+        "horizontalOverflow": false,
+        "htmlLang": "en-US",
+        "h1Count": 1,
+        "duplicateIds": [],
+        "namelessInteractive": 0,
+        "imagesWithoutAlt": 0,
+        "brokenHashLinks": [],
+        "unsafeBlankLinks": [],
+        "mainLandmarks": 1,
+        "sectionOrnaments": 0,
+        "footerOrnaments": 0,
+        "packCards": 3,
+        "selectedPackCards": 1,
+        "cardWeightSelectors": 0,
+        "formWeightCount": 3,
+        "formWeightPressedCount": 1,
+        "carouselSlides": [
+          1,
+          1,
+          1
+        ],
+        "carouselActiveSlides": [
+          1,
+          1,
+          1
+        ],
+        "quickOrderForms": 1,
+        "quickOrderRequiredFields": 4,
+        "bilingualFieldLabels": 9,
+        "arabicReassurance": true,
+        "redundantTrustPanels": 0,
+        "buttonsWithShadow": 0,
+        "headerPosition": "sticky",
+        "menuToggleVisible": true,
+        "navVisible": false,
+        "ctaContentActionOverlap": false,
+        "ctaButtonInsideCard": true,
+        "reducedMotionRule": true
+      },
+      "menu": {
+        "tested": true,
+        "openExpanded": "true",
+        "openDataset": "true",
+        "fullWidth": true,
+        "closedExpanded": "false",
+        "focusReturned": true
+      },
+      "quickOrderCheck": {
+        "tested": false
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "width": 700,
+      "metrics": {
+        "documentWidth": 700,
+        "viewportWidth": 700,
+        "horizontalOverflow": false,
+        "htmlLang": "en-US",
+        "h1Count": 1,
+        "duplicateIds": [],
+        "namelessInteractive": 0,
+        "imagesWithoutAlt": 0,
+        "brokenHashLinks": [],
+        "unsafeBlankLinks": [],
+        "mainLandmarks": 1,
+        "sectionOrnaments": 0,
+        "footerOrnaments": 0,
+        "packCards": 3,
+        "selectedPackCards": 1,
+        "cardWeightSelectors": 0,
+        "formWeightCount": 3,
+        "formWeightPressedCount": 1,
+        "carouselSlides": [
+          1,
+          1,
+          1
+        ],
+        "carouselActiveSlides": [
+          1,
+          1,
+          1
+        ],
+        "quickOrderForms": 1,
+        "quickOrderRequiredFields": 4,
+        "bilingualFieldLabels": 9,
+        "arabicReassurance": true,
+        "redundantTrustPanels": 0,
+        "buttonsWithShadow": 0,
+        "headerPosition": "sticky",
+        "menuToggleVisible": true,
+        "navVisible": false,
+        "ctaContentActionOverlap": false,
+        "ctaButtonInsideCard": true,
+        "reducedMotionRule": true
+      },
+      "menu": {
+        "tested": true,
+        "openExpanded": "true",
+        "openDataset": "true",
+        "fullWidth": true,
+        "closedExpanded": "false",
+        "focusReturned": true
+      },
+      "quickOrderCheck": {
+        "tested": false
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    },
+    {
+      "width": 390,
+      "metrics": {
+        "documentWidth": 390,
+        "viewportWidth": 390,
+        "horizontalOverflow": false,
+        "htmlLang": "en-US",
+        "h1Count": 1,
+        "duplicateIds": [],
+        "namelessInteractive": 0,
+        "imagesWithoutAlt": 0,
+        "brokenHashLinks": [],
+        "unsafeBlankLinks": [],
+        "mainLandmarks": 1,
+        "sectionOrnaments": 0,
+        "footerOrnaments": 0,
+        "packCards": 3,
+        "selectedPackCards": 1,
+        "cardWeightSelectors": 0,
+        "formWeightCount": 3,
+        "formWeightPressedCount": 1,
+        "carouselSlides": [
+          1,
+          1,
+          1
+        ],
+        "carouselActiveSlides": [
+          1,
+          1,
+          1
+        ],
+        "quickOrderForms": 1,
+        "quickOrderRequiredFields": 4,
+        "bilingualFieldLabels": 9,
+        "arabicReassurance": true,
+        "redundantTrustPanels": 0,
+        "buttonsWithShadow": 0,
+        "headerPosition": "sticky",
+        "menuToggleVisible": true,
+        "navVisible": false,
+        "ctaContentActionOverlap": false,
+        "ctaButtonInsideCard": true,
+        "reducedMotionRule": true
+      },
+      "menu": {
+        "tested": true,
+        "openExpanded": "true",
+        "openDataset": "true",
+        "fullWidth": true,
+        "closedExpanded": "false",
+        "focusReturned": true
+      },
+      "quickOrderCheck": {
+        "tested": true,
+        "activeWeightBeforeHover": "rgb(185, 122, 32)",
+        "activeWeightOnHover": "rgb(185, 122, 32)",
+        "selectedCards": 1,
+        "packSelect": "1",
+        "orderLines": 2,
+        "orderLineText": "Mixed Pack / مشكل\n2.5 kg × 2\n840 DH\nRetirer\nSalty Pack / مالح\n1 Kg × 1\n165 DH\nRetirer",
+        "summaryTotal": "1.005 DH",
+        "emptyValidationErrors": 4,
+        "openedWhileInvalid": "",
+        "openedUrl": "https://wa.me/212600000000?text=Salam%20Qrichlaty%2C%20je%20veux%20confirmer%20une%20commande%3A%0AR%C3%A9f%C3%A9rence%3A%20QR-TEST-00001%0APacks%3A%0A1.%20Mixed%20Pack%20%E2%80%94%202.5%20kg%20%C3%97%202%20%E2%80%94%20840%20DH%0A2.%20Salty%20Pack%20%E2%80%94%201%20Kg%20%C3%97%201%20%E2%80%94%20165%20DH%0ANom%3A%20Test%20Qrichlaty%0AT%C3%A9l%C3%A9phone%3A%2006%2012%2034%2056%2078%0AVille%3A%20Casablanca%0AAdresse%3A%20Quartier%20test%2C%20rue%201%0ATotal%3A%201.005%20DH%0APaiement%3A%20%C3%A0%20la%20livraison",
+        "message": "Salam Qrichlaty, je veux confirmer une commande:\nRéférence: QR-TEST-00001\nPacks:\n1. Mixed Pack — 2.5 kg × 2 — 840 DH\n2. Salty Pack — 1 Kg × 1 — 165 DH\nNom: Test Qrichlaty\nTéléphone: 06 12 34 56 78\nVille: Casablanca\nAdresse: Quartier test, rue 1\nTotal: 1.005 DH\nPaiement: à la livraison"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "badResponses": []
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,27 @@
+{
+  "name": "qrichlaty-wordpress-theme",
+  "version": "0.17.0",
+  "private": true,
+  "description": "Local development environment for the Qrichlaty WordPress theme.",
+  "scripts": {
+    "wp-env:start": "wp-env start",
+    "wp-env:stop": "wp-env stop",
+    "wp-env:destroy": "wp-env destroy",
+    "wp-env:status": "wp-env status",
+    "capture:hero": "node scripts/capture-hero.mjs",
+    "capture:benefits": "node scripts/capture-benefits.mjs",
+    "capture:packs": "node scripts/capture-packs.mjs",
+    "capture:story": "node scripts/capture-story.mjs",
+    "capture:ordering": "node scripts/capture-ordering.mjs",
+    "capture:delivery": "node scripts/capture-delivery.mjs",
+    "capture:testimonials": "node scripts/capture-testimonials.mjs",
+    "capture:cta": "node scripts/capture-cta.mjs",
+    "capture:footer": "node scripts/capture-footer.mjs",
+    "capture:frame": "node scripts/capture-frame.mjs",
+    "audit:site": "node scripts/audit-site.mjs"
+  },
+  "devDependencies": {
+    "@wordpress/env": "11.9.0",
+    "playwright-core": "^1.61.1"
+  }
+}

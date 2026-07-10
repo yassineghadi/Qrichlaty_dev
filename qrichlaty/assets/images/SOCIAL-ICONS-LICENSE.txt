@@ -1,0 +1,6 @@
+Bootstrap Icons
+Copyright (c) 2019-2024 The Bootstrap Authors
+Licensed under the MIT License.
+Source: https://icons.getbootstrap.com/
+
+Included icons: WhatsApp, Instagram, Facebook.
