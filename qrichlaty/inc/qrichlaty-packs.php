@@ -142,6 +142,7 @@ function qrichlaty_pack_card_data( $slot, $fallback ) {
 		'image_id'   => 0,
 		'gallery_ids'=> array(),
 		'badge_id'   => $badge_id,
+		'details_html' => '',
 		'price'      => __( 'À partir de XX DH', 'qrichlaty' ),
 		'weights'    => array(
 			array( 'id' => 0, 'label' => '0.5 kg', 'price' => 'XX DH', 'price_value' => 0, 'available' => true ),
@@ -176,6 +177,29 @@ function qrichlaty_pack_card_data( $slot, $fallback ) {
 		? sprintf( /* translators: %s: formatted minimum product price. */ __( 'À partir de %s', 'qrichlaty' ), wp_strip_all_tags( wc_price( $minimum ) ) )
 		: __( 'Prix sur demande', 'qrichlaty' );
 	$data['weights']     = $weights ? $weights : $data['weights'];
+
+	$details = $product->get_description();
+	$attributes_html = '';
+	foreach ( $product->get_attributes() as $attribute ) {
+		if ( ! $attribute->get_visible() ) {
+			continue;
+		}
+		$options = $attribute->is_taxonomy()
+			? wc_get_product_terms( $product->get_id(), $attribute->get_name(), array( 'fields' => 'names' ) )
+			: $attribute->get_options();
+		$options = array_filter( array_map( 'wp_strip_all_tags', (array) $options ) );
+		if ( ! $options ) {
+			continue;
+		}
+		$attributes_html .= '<li><strong>' . esc_html( wc_attribute_label( $attribute->get_name() ) ) . ':</strong> ' . esc_html( implode( ', ', $options ) ) . '</li>';
+	}
+
+	if ( $details || $attributes_html ) {
+		$data['details_html'] = ( $details ? wp_kses_post( wpautop( $details ) ) : '' );
+		if ( $attributes_html ) {
+			$data['details_html'] .= '<ul class="pack-card__attributes">' . $attributes_html . '</ul>';
+		}
+	}
 
 	return $data;
 }

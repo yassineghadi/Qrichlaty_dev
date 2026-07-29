@@ -292,6 +292,69 @@ final class Qrichlaty_Settings {
 		}
 
 		add_settings_section(
+			'qrichlaty_video_showcase_section',
+			__( 'Vidéos produits', 'qrichlaty' ),
+			array( __CLASS__, 'render_video_showcase_section' ),
+			'qrichlaty-settings'
+		);
+
+		$video_showcase_text_fields = array(
+			'video_showcase_title'       => array( __( 'Titre de section', 'qrichlaty' ), 'Qrichlaty en images' ),
+			'video_showcase_arabic'      => array( __( 'Sous-titre arabe', 'qrichlaty' ), 'شوف الجودة عن قرب' ),
+			'video_showcase_description' => array( __( 'Introduction', 'qrichlaty' ), 'Découvrez de près le produit, sa texture et le soin apporté à chaque pack.' ),
+		);
+		foreach ( $video_showcase_text_fields as $key => $field ) {
+			add_settings_field(
+				$key,
+				$field[0],
+				array( __CLASS__, 'render_text_field' ),
+				'qrichlaty-settings',
+				'qrichlaty_video_showcase_section',
+				array( 'key' => $key, 'default' => $field[1] )
+			);
+		}
+
+		$video_caption_defaults = array(
+			'Préparé avec soin',
+			'Découvrez l’intérieur du pack',
+			'Emballé pour vos moments de partage',
+		);
+		for ( $number = 1; $number <= 3; $number++ ) {
+			add_settings_field(
+				'video_showcase_' . $number . '_video_id',
+				sprintf( /* translators: %d: video number. */ __( 'Vidéo %d', 'qrichlaty' ), $number ),
+				array( __CLASS__, 'render_media_field' ),
+				'qrichlaty-settings',
+				'qrichlaty_video_showcase_section',
+				array(
+					'key'         => 'video_showcase_' . $number . '_video_id',
+					'type'        => 'video',
+					'description' => __( 'MP4 H.264 vertical, 1080 × 1920 px, 6–15 secondes et idéalement moins de 5 Mo.', 'qrichlaty' ),
+				)
+			);
+			add_settings_field(
+				'video_showcase_' . $number . '_poster_id',
+				sprintf( /* translators: %d: video number. */ __( 'Vidéo %d — image de couverture', 'qrichlaty' ), $number ),
+				array( __CLASS__, 'render_media_field' ),
+				'qrichlaty-settings',
+				'qrichlaty_video_showcase_section',
+				array(
+					'key'         => 'video_showcase_' . $number . '_poster_id',
+					'type'        => 'image',
+					'description' => __( 'WebP ou JPEG vertical 720 × 1280 px recommandé.', 'qrichlaty' ),
+				)
+			);
+			add_settings_field(
+				'video_showcase_' . $number . '_caption',
+				sprintf( /* translators: %d: video number. */ __( 'Vidéo %d — légende', 'qrichlaty' ), $number ),
+				array( __CLASS__, 'render_text_field' ),
+				'qrichlaty-settings',
+				'qrichlaty_video_showcase_section',
+				array( 'key' => 'video_showcase_' . $number . '_caption', 'default' => $video_caption_defaults[ $number - 1 ] )
+			);
+		}
+
+		add_settings_section(
 			'qrichlaty_story_section',
 			__( 'Histoire et tradition', 'qrichlaty' ),
 			array( __CLASS__, 'render_story_section' ),
@@ -461,6 +524,25 @@ final class Qrichlaty_Settings {
 			);
 		}
 
+		$delivery_zone_fields = array(
+			'delivery_casablanca_fee' => array( __( 'Casablanca — tarif (DH)', 'qrichlaty' ), '25' ),
+			'delivery_casablanca_eta' => array( __( 'Casablanca — délai', 'qrichlaty' ), '24–48 h' ),
+			'delivery_rabat_fee'       => array( __( 'Rabat — tarif (DH)', 'qrichlaty' ), '30' ),
+			'delivery_rabat_eta'       => array( __( 'Rabat — délai', 'qrichlaty' ), '24–48 h' ),
+			'delivery_other_fee'       => array( __( 'Autres villes — tarif (DH)', 'qrichlaty' ), '35' ),
+			'delivery_other_eta'       => array( __( 'Autres villes — délai', 'qrichlaty' ), '2–4 jours ouvrables' ),
+		);
+		foreach ( $delivery_zone_fields as $key => $field ) {
+			add_settings_field(
+				$key,
+				$field[0],
+				array( __CLASS__, 'render_text_field' ),
+				'qrichlaty-settings',
+				'qrichlaty_delivery_section',
+				array( 'key' => $key, 'default' => $field[1] )
+			);
+		}
+
 		add_settings_section(
 			'qrichlaty_testimonials_section',
 			__( 'Témoignages', 'qrichlaty' ),
@@ -476,11 +558,19 @@ final class Qrichlaty_Settings {
 			'qrichlaty_testimonials_section',
 			array( 'key' => 'testimonials_title', 'default' => 'Ce que nos clients disent' )
 		);
+		add_settings_field(
+			'testimonials_enabled',
+			__( 'Afficher les témoignages', 'qrichlaty' ),
+			array( __CLASS__, 'render_checkbox_field' ),
+			'qrichlaty-settings',
+			'qrichlaty_testimonials_section',
+			array( 'key' => 'testimonials_enabled', 'label' => __( 'J’ai vérifié que ces avis sont réels et publiables.', 'qrichlaty' ) )
+		);
 
 		$testimonial_defaults = array(
-			array( 'Très bon goût et beaucoup d’élégance.', 'Sara, Casablanca' ),
-			array( 'Parfait avec le thé, toute la famille a aimé !', 'Youssef, Rabat' ),
-			array( 'Commande facile sur WhatsApp et livraison propre.', 'Imane, Tanger' ),
+			array( '', '' ),
+			array( '', '' ),
+			array( '', '' ),
 		);
 		foreach ( $testimonial_defaults as $index => $default ) {
 			$number = $index + 1;
@@ -499,6 +589,41 @@ final class Qrichlaty_Settings {
 				'qrichlaty-settings',
 				'qrichlaty_testimonials_section',
 				array( 'key' => 'testimonial_' . $number . '_author', 'default' => $default[1] )
+			);
+		}
+
+		add_settings_section(
+			'qrichlaty_faq_section',
+			__( 'Questions fréquentes', 'qrichlaty' ),
+			array( __CLASS__, 'render_faq_section' ),
+			'qrichlaty-settings'
+		);
+
+		$faq_defaults = array(
+			array( 'Dans quelles villes livrez-vous ?', 'Nous livrons partout au Maroc. Choisissez votre zone dans le formulaire pour voir le tarif et le délai estimé.' ),
+			array( 'Comment fonctionne le paiement à la livraison ?', 'Vous réglez votre commande à la réception. Nous vous contactons avant l’envoi pour confirmer les détails.' ),
+			array( 'Quand vais-je recevoir ma commande ?', 'Le délai estimé apparaît dans le récapitulatif dès que vous choisissez votre zone de livraison.' ),
+			array( 'Quels allergènes sont présents ?', 'Consultez les détails de chaque pack. Pour une allergie particulière, contactez-nous avant de commander.' ),
+			array( 'Comment conserver les qrichlat ?', 'Les instructions exactes sont indiquées dans les détails du produit et sur son emballage.' ),
+			array( 'Que faire si le colis arrive endommagé ?', 'Contactez-nous rapidement sur WhatsApp avec votre référence de commande et une photo du colis.' ),
+		);
+		foreach ( $faq_defaults as $index => $default ) {
+			$number = $index + 1;
+			add_settings_field(
+				'faq_' . $number . '_question',
+				sprintf( /* translators: %d: FAQ number. */ __( 'Question %d', 'qrichlaty' ), $number ),
+				array( __CLASS__, 'render_text_field' ),
+				'qrichlaty-settings',
+				'qrichlaty_faq_section',
+				array( 'key' => 'faq_' . $number . '_question', 'default' => $default[0] )
+			);
+			add_settings_field(
+				'faq_' . $number . '_answer',
+				sprintf( /* translators: %d: FAQ number. */ __( 'Réponse %d', 'qrichlaty' ), $number ),
+				array( __CLASS__, 'render_textarea_field' ),
+				'qrichlaty-settings',
+				'qrichlaty_faq_section',
+				array( 'key' => 'faq_' . $number . '_answer', 'default' => $default[1] )
 			);
 		}
 
@@ -598,6 +723,11 @@ final class Qrichlaty_Settings {
 		$footer_url_fields = array(
 			'footer_instagram_url' => __( 'URL Instagram', 'qrichlaty' ),
 			'footer_facebook_url'  => __( 'URL Facebook', 'qrichlaty' ),
+			'footer_delivery_url'  => __( 'URL — Livraison', 'qrichlaty' ),
+			'footer_replacement_url' => __( 'URL — Politique de remplacement', 'qrichlaty' ),
+			'footer_privacy_url'   => __( 'URL — Confidentialité', 'qrichlaty' ),
+			'footer_terms_url'     => __( 'URL — Conditions générales', 'qrichlaty' ),
+			'footer_legal_url'     => __( 'URL — Mentions légales', 'qrichlaty' ),
 		);
 		foreach ( $footer_url_fields as $key => $label ) {
 			add_settings_field(
@@ -607,6 +737,20 @@ final class Qrichlaty_Settings {
 				'qrichlaty-settings',
 				'qrichlaty_footer_section',
 				array( 'key' => $key )
+			);
+		}
+
+		foreach ( array(
+			'footer_contact_email' => array( __( 'Email de contact', 'qrichlaty' ), '' ),
+			'footer_service_hours' => array( __( 'Horaires du service client', 'qrichlaty' ), 'Lun–Sam, 9h–19h' ),
+		) as $key => $field ) {
+			add_settings_field(
+				$key,
+				$field[0],
+				array( __CLASS__, 'render_text_field' ),
+				'qrichlaty-settings',
+				'qrichlaty_footer_section',
+				array( 'key' => $key, 'default' => $field[1] )
 			);
 		}
 	}
@@ -628,6 +772,7 @@ final class Qrichlaty_Settings {
 			'page_ornament_id' => isset( $input['page_ornament_id'] ) ? absint( $input['page_ornament_id'] ) : 0,
 			'hero_title_ornament_id' => isset( $input['hero_title_ornament_id'] ) ? absint( $input['hero_title_ornament_id'] ) : 0,
 			'packs_title_ornament_id' => isset( $input['packs_title_ornament_id'] ) ? absint( $input['packs_title_ornament_id'] ) : 0,
+			'testimonials_enabled' => ! empty( $input['testimonials_enabled'] ) ? 1 : 0,
 		);
 
 		$text_keys = array(
@@ -640,11 +785,17 @@ final class Qrichlaty_Settings {
 			'hero_image_alt',
 			'packs_title',
 			'packs_arabic',
+			'video_showcase_title',
+			'video_showcase_arabic',
+			'video_showcase_description',
 			'story_title_main',
 			'story_title_accent',
 			'story_image_alt',
 			'order_title',
 			'delivery_title',
+			'delivery_casablanca_eta',
+			'delivery_rabat_eta',
+			'delivery_other_eta',
 			'testimonials_title',
 			'cta_title',
 			'cta_button_label',
@@ -654,6 +805,11 @@ final class Qrichlaty_Settings {
 
 		foreach ( $text_keys as $key ) {
 			$sanitized[ $key ] = isset( $input[ $key ] ) ? sanitize_text_field( $input[ $key ] ) : '';
+		}
+
+		foreach ( array( 'delivery_casablanca_fee', 'delivery_rabat_fee', 'delivery_other_fee' ) as $key ) {
+			$value = isset( $input[ $key ] ) ? (float) str_replace( ',', '.', (string) $input[ $key ] ) : 0;
+			$sanitized[ $key ] = max( 0, $value );
 		}
 
 		for ( $number = 1; $number <= 4; $number++ ) {
@@ -672,6 +828,15 @@ final class Qrichlaty_Settings {
 			$sanitized[ $product_key ]  = isset( $input[ $product_key ] ) ? absint( $input[ $product_key ] ) : 0;
 			$sanitized[ $arabic_key ]   = isset( $input[ $arabic_key ] ) ? sanitize_text_field( $input[ $arabic_key ] ) : $defaults['arabic'];
 			$sanitized[ $badge_key ]    = isset( $input[ $badge_key ] ) ? absint( $input[ $badge_key ] ) : 0;
+		}
+
+		for ( $number = 1; $number <= 3; $number++ ) {
+			$video_key   = 'video_showcase_' . $number . '_video_id';
+			$poster_key  = 'video_showcase_' . $number . '_poster_id';
+			$caption_key = 'video_showcase_' . $number . '_caption';
+			$sanitized[ $video_key ]   = isset( $input[ $video_key ] ) ? absint( $input[ $video_key ] ) : 0;
+			$sanitized[ $poster_key ]  = isset( $input[ $poster_key ] ) ? absint( $input[ $poster_key ] ) : 0;
+			$sanitized[ $caption_key ] = isset( $input[ $caption_key ] ) ? sanitize_text_field( $input[ $caption_key ] ) : '';
 		}
 
 		$sanitized['story_image_id']     = isset( $input['story_image_id'] ) ? absint( $input['story_image_id'] ) : 0;
@@ -706,6 +871,13 @@ final class Qrichlaty_Settings {
 			$sanitized[ $author_key ]   = isset( $input[ $author_key ] ) ? sanitize_text_field( $input[ $author_key ] ) : '';
 		}
 
+		for ( $number = 1; $number <= 6; $number++ ) {
+			$question_key = 'faq_' . $number . '_question';
+			$answer_key   = 'faq_' . $number . '_answer';
+			$sanitized[ $question_key ] = isset( $input[ $question_key ] ) ? sanitize_text_field( $input[ $question_key ] ) : '';
+			$sanitized[ $answer_key ]   = isset( $input[ $answer_key ] ) ? sanitize_textarea_field( $input[ $answer_key ] ) : '';
+		}
+
 		$sanitized['cta_description'] = isset( $input['cta_description'] ) ? sanitize_textarea_field( $input['cta_description'] ) : '';
 		$sanitized['cta_image_id']    = isset( $input['cta_image_id'] ) ? absint( $input['cta_image_id'] ) : 0;
 		$sanitized['footer_description']       = isset( $input['footer_description'] ) ? sanitize_textarea_field( $input['footer_description'] ) : '';
@@ -716,6 +888,13 @@ final class Qrichlaty_Settings {
 		$sanitized['footer_whatsapp_icon_id']  = isset( $input['footer_whatsapp_icon_id'] ) ? absint( $input['footer_whatsapp_icon_id'] ) : 0;
 		$sanitized['footer_instagram_url']     = isset( $input['footer_instagram_url'] ) ? esc_url_raw( $input['footer_instagram_url'] ) : '';
 		$sanitized['footer_facebook_url']      = isset( $input['footer_facebook_url'] ) ? esc_url_raw( $input['footer_facebook_url'] ) : '';
+		$sanitized['footer_delivery_url']      = isset( $input['footer_delivery_url'] ) ? esc_url_raw( $input['footer_delivery_url'] ) : '';
+		$sanitized['footer_replacement_url']   = isset( $input['footer_replacement_url'] ) ? esc_url_raw( $input['footer_replacement_url'] ) : '';
+		$sanitized['footer_privacy_url']       = isset( $input['footer_privacy_url'] ) ? esc_url_raw( $input['footer_privacy_url'] ) : '';
+		$sanitized['footer_terms_url']         = isset( $input['footer_terms_url'] ) ? esc_url_raw( $input['footer_terms_url'] ) : '';
+		$sanitized['footer_legal_url']         = isset( $input['footer_legal_url'] ) ? esc_url_raw( $input['footer_legal_url'] ) : '';
+		$sanitized['footer_contact_email']     = isset( $input['footer_contact_email'] ) ? sanitize_email( $input['footer_contact_email'] ) : '';
+		$sanitized['footer_service_hours']     = isset( $input['footer_service_hours'] ) ? sanitize_text_field( $input['footer_service_hours'] ) : '';
 
 		$sanitized['hero_description'] = isset( $input['hero_description'] ) ? sanitize_textarea_field( $input['hero_description'] ) : '';
 
@@ -778,6 +957,13 @@ final class Qrichlaty_Settings {
 	}
 
 	/**
+	 * Product video settings introduction.
+	 */
+	public static function render_video_showcase_section() {
+		echo '<p>' . esc_html__( 'Ajoutez jusqu’à trois vidéos réelles du produit. La section reste masquée tant qu’aucune vidéo n’est sélectionnée.', 'qrichlaty' ) . '</p>';
+	}
+
+	/**
 	 * Story settings introduction.
 	 */
 	public static function render_story_section() {
@@ -802,7 +988,14 @@ final class Qrichlaty_Settings {
 	 * Testimonials settings introduction.
 	 */
 	public static function render_testimonials_section() {
-		echo '<p>' . esc_html__( 'Titre, citation et nom du client pour les trois témoignages.', 'qrichlaty' ) . '</p>';
+		echo '<p>' . esc_html__( 'Ajoutez uniquement des avis clients réels et autorisés. Les cartes vides ne sont pas affichées.', 'qrichlaty' ) . '</p>';
+	}
+
+	/**
+	 * FAQ settings introduction.
+	 */
+	public static function render_faq_section() {
+		echo '<p>' . esc_html__( 'Questions courtes pour lever les hésitations avant la commande.', 'qrichlaty' ) . '</p>';
 	}
 
 	/**
@@ -829,6 +1022,19 @@ final class Qrichlaty_Settings {
 		$value   = isset( $options[ $args['key'] ] ) ? $options[ $args['key'] ] : $args['default'];
 		?>
 		<input class="regular-text" type="text" name="qrichlaty_options[<?php echo esc_attr( $args['key'] ); ?>]" value="<?php echo esc_attr( $value ); ?>">
+		<?php
+	}
+
+	/**
+	 * Render a checkbox field.
+	 *
+	 * @param array $args Field configuration.
+	 */
+	public static function render_checkbox_field( $args ) {
+		$options = get_option( 'qrichlaty_options', array() );
+		$value   = ! empty( $options[ $args['key'] ] );
+		?>
+		<label><input type="checkbox" name="qrichlaty_options[<?php echo esc_attr( $args['key'] ); ?>]" value="1" <?php checked( $value ); ?>> <?php echo esc_html( $args['label'] ); ?></label>
 		<?php
 	}
 
@@ -898,14 +1104,17 @@ final class Qrichlaty_Settings {
 	public static function render_media_field( $args ) {
 		$options = get_option( 'qrichlaty_options', array() );
 		$key     = $args['key'];
+		$type    = isset( $args['type'] ) && 'video' === $args['type'] ? 'video' : 'image';
 		$value   = isset( $options[ $key ] ) ? absint( $options[ $key ] ) : 0;
-		$image   = $value ? wp_get_attachment_image_url( $value, 'medium' ) : '';
+		$preview = $value ? ( 'video' === $type ? wp_get_attachment_url( $value ) : wp_get_attachment_image_url( $value, 'medium' ) ) : '';
 		?>
-		<div class="qrichlaty-media-control" data-media-control>
+		<div class="qrichlaty-media-control" data-media-control data-media-type="<?php echo esc_attr( $type ); ?>">
 			<input type="hidden" name="qrichlaty_options[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $value ); ?>" data-media-id>
 			<div data-media-preview style="margin-bottom:10px;max-width:240px;">
-				<?php if ( $image ) : ?>
-					<img src="<?php echo esc_url( $image ); ?>" alt="" style="display:block;max-width:100%;height:auto;">
+				<?php if ( $preview && 'video' === $type ) : ?>
+					<video src="<?php echo esc_url( $preview ); ?>" controls muted playsinline style="display:block;max-width:100%;max-height:220px;height:auto;"></video>
+				<?php elseif ( $preview ) : ?>
+					<img src="<?php echo esc_url( $preview ); ?>" alt="" style="display:block;max-width:100%;height:auto;">
 				<?php endif; ?>
 			</div>
 			<button type="button" class="button" data-media-select><?php esc_html_e( 'Choisir dans la médiathèque', 'qrichlaty' ); ?></button>
@@ -937,7 +1146,7 @@ final class Qrichlaty_Settings {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Réglages Qrichlaty', 'qrichlaty' ); ?></h1>
-			<p><?php esc_html_e( 'Checkpoint 9B : landing page complète avec pied de page.', 'qrichlaty' ); ?></p>
+			<p><?php esc_html_e( 'Version 0.19.1 : landing page, commande WooCommerce et vidéos produits.', 'qrichlaty' ); ?></p>
 			<form action="options.php" method="post">
 				<?php
 				settings_fields( 'qrichlaty_settings_group' );

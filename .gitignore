@@ -2,4 +2,6 @@ node_modules/
 .wp-env/
 .DS_Store
 Thumbs.db
-
+artifacts/
+Qrichlat images/salty product images/
+Qrichlat images/Sweet product images/

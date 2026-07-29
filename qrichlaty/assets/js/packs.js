@@ -17,6 +17,20 @@
   const orderLines = document.querySelector("[data-order-lines]");
   const summaryTotal = document.querySelector("[data-summary-total]");
   const summaryWhatsApp = document.querySelector("[data-order-whatsapp]");
+  const summaryDelivery = document.querySelector("[data-summary-delivery]");
+  const summaryEta = document.querySelector("[data-summary-eta]");
+  const deliveryZone = form.querySelector("[data-delivery-zone]");
+  const otherCityWrap = form.querySelector("[data-other-city]");
+  const cityField = form.elements.namedItem("city");
+  const stepPanels = Array.from(form.querySelectorAll("[data-order-step]"));
+  const progress = form.querySelector("[data-order-progress]");
+  const confirmButton = document.querySelector("[data-order-confirm]");
+  const mobileBar = document.querySelector("[data-mobile-order-bar]");
+  const mobileOrderButton = document.querySelector("[data-mobile-order-button]");
+  const mobileName = document.querySelector("[data-mobile-order-name]");
+  const mobilePrice = document.querySelector("[data-mobile-order-price]");
+  const deliveryZones = config.deliveryZones || {};
+  const mobileMedia = window.matchMedia("(max-width: 768px)");
 
   const cardData = new Map(cards.map((card) => {
     let options = [];
@@ -38,6 +52,13 @@
   let selectedOption = null;
   let quantity = 1;
   let basket = [];
+  let activeStep = 1;
+  let mobileBarFrame = 0;
+
+  const track = (event, details = {}) => {
+    if (!Array.isArray(window.dataLayer)) return;
+    window.dataLayer.push({ event, ...details });
+  };
 
   const formatTotal = (value) => {
     if (!Number.isFinite(value) || value <= 0) return `0 ${config.currencyLabel || "DH"}`;
@@ -99,6 +120,7 @@
         selectedOption = option;
         renderFormWeights();
         updateDraft();
+        track("weight_selected", { pack: product?.name || "Pack", weight: option.label || "" });
       });
       formWeights.append(button);
     });
@@ -108,6 +130,98 @@
     quantityOutput.textContent = String(quantity);
     setLink(selectedCard?.querySelector("[data-pack-order]"), simpleMessage(selectedCard, selectedOption));
     setLink(summaryWhatsApp, simpleMessage(selectedCard, selectedOption));
+    if (!basket.length) {
+      const product = cardData.get(selectedCard);
+      if (mobileName) mobileName.textContent = `${product?.name || "Pack"} • ${selectedOption?.label || ""}`;
+      if (mobilePrice) mobilePrice.textContent = formatTotal(Number.parseFloat(selectedOption?.price_value || 0));
+    }
+  };
+
+  const selectedDelivery = () => deliveryZones[deliveryZone?.value || ""] || null;
+
+  const quickOrderInView = () => {
+    if (!quickOrder) return false;
+    const rect = quickOrder.getBoundingClientRect();
+    return rect.top < window.innerHeight - 86 && rect.bottom > 120;
+  };
+
+  const syncMobileBar = () => {
+    if (!mobileBar) return;
+    const visible = mobileMedia.matches
+      && basket.length > 0
+      && window.scrollY > 420
+      && !quickOrderInView();
+
+    mobileBar.classList.toggle("is-visible", visible);
+    mobileBar.setAttribute("aria-hidden", String(!visible));
+  };
+
+  const hideMobileBar = () => {
+    if (!mobileBar) return;
+    mobileBar.classList.remove("is-visible");
+    mobileBar.setAttribute("aria-hidden", "true");
+  };
+
+  const requestMobileBarSync = () => {
+    if (!mobileBar || mobileBarFrame) return;
+    mobileBarFrame = window.requestAnimationFrame(() => {
+      mobileBarFrame = 0;
+      syncMobileBar();
+    });
+  };
+
+  const updateMobileBasketCopy = (total) => {
+    if (!mobileName && !mobilePrice) return;
+
+    if (!basket.length) {
+      const product = cardData.get(selectedCard);
+      if (mobileName) mobileName.textContent = `${product?.name || "Pack"} • ${selectedOption?.label || ""}`;
+      if (mobilePrice) mobilePrice.textContent = formatTotal(Number.parseFloat(selectedOption?.price_value || 0));
+      return;
+    }
+
+    const totalQuantity = basket.reduce((sum, line) => sum + line.quantity, 0);
+    const firstLine = basket[0];
+    if (mobileName) {
+      mobileName.textContent = basket.length === 1 && totalQuantity === 1
+        ? `${firstLine.name} • ${firstLine.weight}`
+        : `${totalQuantity} packs en attente`;
+    }
+    if (mobilePrice) mobilePrice.textContent = formatTotal(total);
+  };
+
+  const updateDelivery = () => {
+    const zone = selectedDelivery();
+    const isOther = deliveryZone?.value === "other";
+    if (otherCityWrap) otherCityWrap.hidden = !isOther;
+    if (cityField instanceof HTMLInputElement) {
+      cityField.required = isOther;
+      if (isOther && ["Casablanca", "Rabat"].includes(cityField.value)) cityField.value = "";
+      if (!isOther) cityField.value = zone?.city || zone?.label || "";
+    }
+    if (summaryDelivery) {
+      summaryDelivery.textContent = zone ? `${zone.label} — ${formatTotal(Number(zone.fee || 0))}` : "Choisissez votre zone";
+    }
+    if (summaryEta) {
+      summaryEta.hidden = !zone;
+      summaryEta.textContent = zone ? `Livraison estimée : ${zone.eta}` : "";
+    }
+    renderBasket();
+  };
+
+  const setStep = (step) => {
+    activeStep = step === 2 ? 2 : 1;
+    stepPanels.forEach((panel) => {
+      const active = Number.parseInt(panel.dataset.orderStep || "1", 10) === activeStep;
+      panel.hidden = !active;
+      panel.classList.toggle("is-active", active);
+    });
+    if (progress) progress.textContent = `Étape ${activeStep} sur 2`;
+    if (confirmButton) {
+      confirmButton.textContent = activeStep === 1
+        ? (confirmButton.dataset.nextLabel || "Continuer")
+        : (confirmButton.dataset.confirmLabel || "Confirmer ma commande");
+    }
   };
 
   const selectPack = (card, options = {}) => {
@@ -127,6 +241,7 @@
     setStatus("");
 
     if (options.scroll && quickOrder) {
+      track("pack_selected", { pack: cardData.get(card)?.name || "Pack" });
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       quickOrder.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     }
@@ -177,14 +292,19 @@
       orderLines.append(item);
     });
 
-    summaryTotal.textContent = formatTotal(total);
+    const zone = selectedDelivery();
+    const deliveryFee = basket.length && zone ? Number(zone.fee || 0) : 0;
+    const totalWithDelivery = total + deliveryFee;
+    summaryTotal.textContent = formatTotal(totalWithDelivery);
+    updateMobileBasketCopy(totalWithDelivery);
+    syncMobileBar();
   };
 
-  const addDraftToBasket = () => {
+  const addDraftToBasket = (options = {}) => {
     const product = cardData.get(selectedCard);
     if (!product || !selectedOption) {
       setStatus("Choisissez un pack et un poids disponible.");
-      return;
+      return false;
     }
 
     const key = `${product.index}:${selectedOption.id || selectedOption.label}`;
@@ -204,7 +324,10 @@
       });
     }
     renderBasket();
-    setStatus("Pack ajouté à la commande.", "success");
+    if (!options.silent) {
+      setStatus("Pack ajouté à la commande.", "success");
+    }
+    return true;
   };
 
   const initializeCarousel = (carousel) => {
@@ -244,7 +367,10 @@
     setLink(card.querySelector("[data-pack-order]"), simpleMessage(card, option));
     card.querySelector("[data-choose-pack]")?.addEventListener("click", () => selectPack(card, { scroll: true }));
     card.querySelectorAll("[data-pack-carousel]").forEach(initializeCarousel);
+    card.querySelector("[data-pack-order]")?.addEventListener("click", () => track("whatsapp_clicked", { location: "pack_card", pack: cardData.get(card)?.name || "Pack" }));
   });
+
+  summaryWhatsApp?.addEventListener("click", () => track("whatsapp_clicked", { location: "order_summary" }));
 
   packSelect.addEventListener("change", () => selectPack(cards[Number.parseInt(packSelect.value, 10)] || cards[0]));
   form.querySelector("[data-quantity-minus]")?.addEventListener("click", () => {
@@ -263,6 +389,24 @@
     if (error) error.textContent = message;
   };
 
+  const validateStepOne = () => {
+    if (!basket.length) addDraftToBasket({ silent: true });
+    let firstInvalid = null;
+    if (deliveryZone instanceof HTMLSelectElement) {
+      const invalid = !deliveryZone.value || !selectedDelivery();
+      setError(deliveryZone, invalid ? "Veuillez choisir votre zone de livraison." : "");
+      if (invalid) firstInvalid = deliveryZone;
+    }
+    if (deliveryZone?.value === "other" && cityField instanceof HTMLInputElement) {
+      const invalid = !cityField.value.trim();
+      setError(cityField, invalid ? "Veuillez saisir votre ville." : "");
+      if (invalid && !firstInvalid) firstInvalid = cityField;
+    }
+    if (!basket.length) setStatus("Ajoutez au moins un pack à votre commande.");
+    firstInvalid?.focus();
+    return !firstInvalid && basket.length > 0;
+  };
+
   const validate = () => {
     const messages = {
       name: "Veuillez saisir votre nom complet.",
@@ -273,7 +417,7 @@
     };
     let firstInvalid = null;
 
-    ["name", "phone", "city", "address", "email"].forEach((name) => {
+    ["name", "phone", "address", "email"].forEach((name) => {
       const field = form.elements.namedItem(name);
       if (!(field instanceof HTMLInputElement)) return;
 
@@ -288,11 +432,8 @@
       if (invalid && !firstInvalid) firstInvalid = field;
     });
 
-    if (!basket.length) {
-      setStatus("Ajoutez au moins un pack à votre commande.");
-    }
     firstInvalid?.focus();
-    return !firstInvalid && basket.length > 0;
+    return !firstInvalid;
   };
 
   form.querySelectorAll("input").forEach((field) => {
@@ -302,19 +443,53 @@
     });
   });
 
+  let phoneTracked = false;
+  form.elements.namedItem("phone")?.addEventListener("blur", (event) => {
+    if (!phoneTracked && event.currentTarget.value.trim()) {
+      phoneTracked = true;
+      track("phone_entered");
+    }
+  });
+
+  deliveryZone?.addEventListener("change", () => {
+    setError(deliveryZone, "");
+    setStatus("");
+    updateDelivery();
+  });
+
+  form.querySelector("[data-order-next]")?.addEventListener("click", () => {
+    if (!validateStepOne()) return;
+    track("checkout_started", { item_count: basket.length, delivery_zone: deliveryZone?.value || "" });
+    setStep(2);
+    hideMobileBar();
+    quickOrder?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    form.elements.namedItem("name")?.focus();
+  });
+
+  form.querySelector("[data-order-back]")?.addEventListener("click", () => setStep(1));
+  mobileOrderButton?.addEventListener("click", () => {
+    hideMobileBar();
+    quickOrder?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
+
+  window.addEventListener("scroll", requestMobileBarSync, { passive: true });
+  window.addEventListener("resize", requestMobileBarSync);
+  if (typeof mobileMedia.addEventListener === "function") {
+    mobileMedia.addEventListener("change", requestMobileBarSync);
+  } else {
+    mobileMedia.addListener?.(requestMobileBarSync);
+  }
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!validate()) return;
-    if (!config.whatsappNumber) {
-      setStatus(config.configurationError || "Le numéro WhatsApp doit être configuré.");
+    if (activeStep === 1) {
+      if (validateStepOne()) setStep(2);
       return;
     }
+    if (!validateStepOne() || !validate()) return;
 
     const data = new FormData(form);
-    const confirmButton = document.querySelector("[data-order-confirm]");
     const originalLabel = confirmButton?.textContent || "Confirmer la commande";
-    const whatsappWindow = window.open("", "_blank");
-    if (whatsappWindow) whatsappWindow.opener = null;
 
     data.append("action", "qrichlaty_create_order");
     data.append("nonce", config.orderNonce || "");
@@ -342,35 +517,9 @@
       }
 
       const order = result.data;
-      const lines = [config.confirmIntro || "Salam Qrichlaty, je veux confirmer une commande:"];
-      lines.push(`Référence: ${order.reference}`);
-      lines.push("Packs:");
-      basket.forEach((line, index) => {
-        lines.push(`${index + 1}. ${line.name} — ${line.weight} × ${line.quantity} — ${formatTotal(line.priceValue * line.quantity)}`);
-      });
-      lines.push(`Nom: ${String(data.get("name") || "").trim()}`);
-      lines.push(`Téléphone: ${String(data.get("phone") || "").trim()}`);
-      lines.push(`Ville: ${String(data.get("city") || "").trim()}`);
-      lines.push(`Adresse: ${String(data.get("address") || "").trim()}`);
-      const email = String(data.get("email") || "").trim();
-      const notes = String(data.get("notes") || "").trim();
-      if (email) lines.push(`Email: ${email}`);
-      if (notes) lines.push(`Notes: ${notes}`);
-      lines.push(`Total: ${order.total_display}`);
-      lines.push("Paiement: à la livraison");
-
-      const url = whatsappUrl(lines.join("\n"));
-      if (whatsappWindow) {
-        whatsappWindow.location.replace(url);
-      } else {
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
-
-      window.setTimeout(() => {
-        window.location.href = order.thank_you_url;
-      }, 900);
+      track("order_submitted", { order_id: order.order_id, total: order.total, item_count: basket.length });
+      window.location.href = order.thank_you_url;
     } catch (error) {
-      whatsappWindow?.close();
       setStatus(error instanceof Error ? error.message : "La commande n’a pas pu être créée.");
       if (confirmButton) {
         confirmButton.disabled = false;
@@ -381,4 +530,6 @@
 
   renderBasket();
   selectPack(selectedCard);
+  setStep(1);
+  updateDelivery();
 })();

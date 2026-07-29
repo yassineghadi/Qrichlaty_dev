@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QRICHLATY_VERSION', '0.17.0' );
+define( 'QRICHLATY_VERSION', '0.19.1' );
 define( 'QRICHLATY_DIR', get_template_directory() );
 define( 'QRICHLATY_URI', get_template_directory_uri() );
 
@@ -63,6 +63,16 @@ function qrichlaty_enqueue_assets() {
 	);
 
 	if ( is_front_page() ) {
+		$delivery_zones = qrichlaty_delivery_zones();
+		$delivery_config = array();
+		foreach ( $delivery_zones as $zone_key => $zone ) {
+			$delivery_config[ $zone_key ] = array(
+				'label' => $zone['label'],
+				'city'  => 'other' === $zone_key ? '' : $zone['label'],
+				'fee'   => (float) $zone['fee'],
+				'eta'   => $zone['eta'],
+			);
+		}
 		$packs_script_path = QRICHLATY_DIR . '/assets/js/packs.js';
 		wp_enqueue_script(
 			'qrichlaty-packs',
@@ -84,7 +94,17 @@ function qrichlaty_enqueue_assets() {
 				'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
 				'orderNonce'      => wp_create_nonce( 'qrichlaty_quick_order' ),
 				'creatingLabel'   => __( 'Création de la commande…', 'qrichlaty' ),
+				'deliveryZones'   => $delivery_config,
 			)
+		);
+
+		$video_script_path = QRICHLATY_DIR . '/assets/js/video-showcase.js';
+		wp_enqueue_script(
+			'qrichlaty-video-showcase',
+			QRICHLATY_URI . '/assets/js/video-showcase.js',
+			array(),
+			file_exists( $video_script_path ) ? (string) filemtime( $video_script_path ) : QRICHLATY_VERSION,
+			true
 		);
 	}
 }
@@ -181,9 +201,7 @@ function qrichlaty_title_ornament( $attachment_id, $class ) {
 		);
 		return;
 	}
-	?>
-	<span class="q-graphic-placeholder <?php echo esc_attr( $class ); ?>" aria-hidden="true">SVG</span>
-	<?php
+	// An empty slot is intentionally invisible until real artwork is uploaded.
 }
 
 /**
@@ -233,8 +251,8 @@ function qrichlaty_header_brand() {
 		return;
 	}
 
-	echo '<span class="q-graphic-placeholder site-header__brand-placeholder" aria-hidden="true">';
-	echo esc_html__( 'LOGO 600 × 200', 'qrichlaty' );
+	echo '<span class="site-header__brand-wordmark">';
+	echo esc_html( get_bloginfo( 'name' ) ?: 'Qrichlaty' );
 	echo '</span>';
 }
 

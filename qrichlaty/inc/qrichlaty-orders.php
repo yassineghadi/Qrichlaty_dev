@@ -20,6 +20,31 @@ function qrichlaty_order_error( $message, $status = 400 ) {
 }
 
 /**
+ * Delivery zones used by both the storefront and secure order creation.
+ *
+ * @return array
+ */
+function qrichlaty_delivery_zones() {
+	return array(
+		'casablanca' => array(
+			'label' => __( 'Casablanca', 'qrichlaty' ),
+			'fee'   => (float) qrichlaty_get_setting( 'delivery_casablanca_fee', 25 ),
+			'eta'   => qrichlaty_get_setting( 'delivery_casablanca_eta', '24–48 h' ),
+		),
+		'rabat' => array(
+			'label' => __( 'Rabat', 'qrichlaty' ),
+			'fee'   => (float) qrichlaty_get_setting( 'delivery_rabat_fee', 30 ),
+			'eta'   => qrichlaty_get_setting( 'delivery_rabat_eta', '24–48 h' ),
+		),
+		'other' => array(
+			'label' => __( 'Autre ville', 'qrichlaty' ),
+			'fee'   => (float) qrichlaty_get_setting( 'delivery_other_fee', 35 ),
+			'eta'   => qrichlaty_get_setting( 'delivery_other_eta', '2–4 jours ouvrables' ),
+		),
+	);
+}
+
+/**
  * Create a WooCommerce COD order from the quick-order form.
  */
 function qrichlaty_create_quick_order() {
@@ -32,10 +57,22 @@ function qrichlaty_create_quick_order() {
 	$name    = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
 	$phone   = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
 	$city    = isset( $_POST['city'] ) ? sanitize_text_field( wp_unslash( $_POST['city'] ) ) : '';
+	$zone_key = isset( $_POST['delivery_zone'] ) ? sanitize_key( wp_unslash( $_POST['delivery_zone'] ) ) : '';
 	$address = isset( $_POST['address'] ) ? sanitize_text_field( wp_unslash( $_POST['address'] ) ) : '';
 	$email   = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 	$notes   = isset( $_POST['notes'] ) ? sanitize_textarea_field( wp_unslash( $_POST['notes'] ) ) : '';
 	$digits  = preg_replace( '/\D+/', '', $phone );
+
+	$delivery_zones = qrichlaty_delivery_zones();
+	if ( ! isset( $delivery_zones[ $zone_key ] ) ) {
+		qrichlaty_order_error( __( 'Veuillez choisir une zone de livraison.', 'qrichlaty' ) );
+	}
+	$delivery = $delivery_zones[ $zone_key ];
+	if ( 'casablanca' === $zone_key ) {
+		$city = 'Casablanca';
+	} elseif ( 'rabat' === $zone_key ) {
+		$city = 'Rabat';
+	}
 
 	if ( ! $name || ! $phone || ! $city || ! $address ) {
 		qrichlaty_order_error( __( 'Veuillez compléter les champs obligatoires.', 'qrichlaty' ) );
@@ -83,6 +120,13 @@ function qrichlaty_create_quick_order() {
 			$order->add_product( $item['product'], $item['quantity'] );
 		}
 
+		$delivery_item = new WC_Order_Item_Fee();
+		$delivery_item->set_name( sprintf( /* translators: %s: delivery city. */ __( 'Livraison — %s', 'qrichlaty' ), $city ) );
+		$delivery_item->set_amount( max( 0, (float) $delivery['fee'] ) );
+		$delivery_item->set_total( max( 0, (float) $delivery['fee'] ) );
+		$delivery_item->set_tax_status( 'none' );
+		$order->add_item( $delivery_item );
+
 		$order->set_billing_first_name( $name );
 		$order->set_billing_phone( $phone );
 		$order->set_billing_city( $city );
@@ -100,6 +144,9 @@ function qrichlaty_create_quick_order() {
 
 		$reference = 'QR-' . wp_date( 'ymd' ) . '-' . str_pad( (string) $order->get_id(), 5, '0', STR_PAD_LEFT );
 		$order->update_meta_data( '_qrichlaty_reference', $reference );
+		$order->update_meta_data( '_qrichlaty_delivery_zone', $zone_key );
+		$order->update_meta_data( '_qrichlaty_delivery_fee', max( 0, (float) $delivery['fee'] ) );
+		$order->update_meta_data( '_qrichlaty_delivery_eta', sanitize_text_field( $delivery['eta'] ) );
 		$order->set_status( 'on-hold', __( 'Commande rapide Qrichlaty — confirmation WhatsApp requise.', 'qrichlaty' ) );
 		$order->save();
 	} catch ( Throwable $error ) {

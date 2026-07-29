@@ -6,6 +6,7 @@
     const input = control.find("[data-media-id]");
     const preview = control.find("[data-media-preview]");
     const remove = control.find("[data-media-remove]");
+    const mediaType = control.data("mediaType") || "image";
     let frame;
 
     control.find("[data-media-select]").on("click", function (event) {
@@ -17,9 +18,9 @@
       }
 
       frame = wp.media({
-        title: "Choisir une image",
-        button: { text: "Utiliser cette image" },
-        library: { type: "image" },
+        title: mediaType === "video" ? "Choisir une vidéo" : "Choisir une image",
+        button: { text: mediaType === "video" ? "Utiliser cette vidéo" : "Utiliser cette image" },
+        library: { type: mediaType },
         multiple: false,
       });
 
@@ -30,11 +31,21 @@
           : attachment.url;
 
         input.val(attachment.id);
-        preview.html($("<img>", {
-          src: source,
-          alt: "",
-          css: { display: "block", maxWidth: "100%", height: "auto" },
-        }));
+        if (mediaType === "video") {
+          preview.html($("<video>", {
+            src: attachment.url,
+            controls: true,
+            muted: true,
+            playsinline: true,
+            css: { display: "block", maxWidth: "100%", maxHeight: "220px", height: "auto" },
+          }));
+        } else {
+          preview.html($("<img>", {
+            src: source,
+            alt: "",
+            css: { display: "block", maxWidth: "100%", height: "auto" },
+          }));
+        }
         remove.prop("hidden", false);
       });
 
@@ -49,4 +60,3 @@
     });
   });
 })(jQuery);
-

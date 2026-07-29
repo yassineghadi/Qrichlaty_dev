@@ -50,6 +50,11 @@ get_header();
 							<li><span><?php echo esc_html( $item->get_name() . ' × ' . $item->get_quantity() ); ?></span><strong><?php echo wp_kses_post( $order->get_formatted_line_subtotal( $item ) ); ?></strong></li>
 						<?php endforeach; ?>
 					</ul>
+					<?php $delivery_fee = (float) $order->get_meta( '_qrichlaty_delivery_fee' ); ?>
+					<p class="order-thanks__delivery"><span><?php esc_html_e( 'Livraison', 'qrichlaty' ); ?></span><strong><?php echo wp_kses_post( wc_price( $delivery_fee, array( 'currency' => $order->get_currency() ) ) ); ?></strong></p>
+					<?php if ( $order->get_meta( '_qrichlaty_delivery_eta' ) ) : ?>
+						<p class="order-thanks__eta"><?php echo esc_html( sprintf( /* translators: %s: estimated delivery time. */ __( 'Livraison estimée : %s', 'qrichlaty' ), $order->get_meta( '_qrichlaty_delivery_eta' ) ) ); ?></p>
+					<?php endif; ?>
 					<p class="order-thanks__total"><span><?php esc_html_e( 'Total', 'qrichlaty' ); ?></span><strong><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></strong></p>
 					<p class="order-thanks__payment"><?php esc_html_e( 'Paiement à la livraison', 'qrichlaty' ); ?></p>
 				</section>

@@ -17,6 +17,17 @@ $page_ornament_id  = absint( qrichlaty_get_setting( 'page_ornament_id' ) );
 $instagram_url     = qrichlaty_get_setting( 'footer_instagram_url' );
 $facebook_url      = qrichlaty_get_setting( 'footer_facebook_url' );
 $whatsapp_number   = qrichlaty_get_whatsapp_number();
+$contact_email     = qrichlaty_get_setting( 'footer_contact_email' );
+$service_hours     = qrichlaty_get_setting( 'footer_service_hours', 'Lun–Sam, 9h–19h' );
+
+$policy_links = array(
+	__( 'Livraison', 'qrichlaty' )                 => qrichlaty_get_setting( 'footer_delivery_url' ),
+	__( 'Politique de remplacement', 'qrichlaty' ) => qrichlaty_get_setting( 'footer_replacement_url' ),
+	__( 'Confidentialité', 'qrichlaty' )           => qrichlaty_get_setting( 'footer_privacy_url' ),
+	__( 'Conditions générales', 'qrichlaty' )      => qrichlaty_get_setting( 'footer_terms_url' ),
+	__( 'Mentions légales', 'qrichlaty' )          => qrichlaty_get_setting( 'footer_legal_url' ),
+);
+$policy_links = array_filter( $policy_links );
 
 $socials = array(
 	array(
@@ -37,16 +48,13 @@ $socials = array(
 );
 ?>
 <footer class="site-footer" id="contact">
-	<div class="q-container site-footer__main">
+	<div class="q-container site-footer__main<?php echo $footer_badge_id ? '' : ' site-footer__main--no-badge'; ?>">
 		<div class="site-footer__brand">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>">
 				<?php if ( $footer_logo_id ) : ?>
 					<?php echo wp_get_attachment_image( $footer_logo_id, 'medium', false, array( 'class' => 'site-footer__logo', 'alt' => get_bloginfo( 'name' ), 'loading' => 'lazy' ) ); ?>
 				<?php else : ?>
-					<span class="q-graphic-placeholder site-footer__logo-placeholder" aria-hidden="true">
-						<strong><?php esc_html_e( 'LOGO FOOTER', 'qrichlaty' ); ?></strong>
-						<small><?php esc_html_e( '600 × 200 px', 'qrichlaty' ); ?></small>
-					</span>
+					<span class="site-footer__wordmark"><?php echo esc_html( get_bloginfo( 'name' ) ?: 'Qrichlaty' ); ?></span>
 				<?php endif; ?>
 			</a>
 			<p><?php echo esc_html( $footer_description ); ?></p>
@@ -76,6 +84,15 @@ $socials = array(
 				<li><a href="#livraison"><?php esc_html_e( 'Paiement à la livraison', 'qrichlaty' ); ?></a></li>
 				<li><a href="#packs"><?php esc_html_e( 'Packs disponibles', 'qrichlaty' ); ?></a></li>
 				<li><a href="#commander"><?php esc_html_e( 'Comment commander', 'qrichlaty' ); ?></a></li>
+				<?php if ( $contact_email ) : ?>
+					<li><a href="mailto:<?php echo esc_attr( antispambot( $contact_email ) ); ?>"><?php echo esc_html( antispambot( $contact_email ) ); ?></a></li>
+				<?php endif; ?>
+				<?php if ( $service_hours ) : ?>
+					<li><span><?php echo esc_html( sprintf( /* translators: %s: service hours. */ __( 'Service client : %s', 'qrichlaty' ), $service_hours ) ); ?></span></li>
+				<?php endif; ?>
+				<?php foreach ( $policy_links as $label => $url ) : ?>
+					<li><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a></li>
+				<?php endforeach; ?>
 			</ul>
 		</div>
 
@@ -107,16 +124,11 @@ $socials = array(
 			</ul>
 		</div>
 
-		<div class="site-footer__badge" aria-hidden="true">
-			<?php if ( $footer_badge_id ) : ?>
+		<?php if ( $footer_badge_id ) : ?>
+			<div class="site-footer__badge" aria-hidden="true">
 				<?php echo wp_get_attachment_image( $footer_badge_id, 'medium', false, array( 'alt' => '', 'loading' => 'lazy' ) ); ?>
-			<?php else : ?>
-				<span class="q-graphic-placeholder site-footer__badge-placeholder">
-					<strong><?php esc_html_e( 'BADGE', 'qrichlaty' ); ?></strong>
-					<small><?php esc_html_e( '600 × 600 px', 'qrichlaty' ); ?></small>
-				</span>
-			<?php endif; ?>
-		</div>
+			</div>
+		<?php endif; ?>
 	</div>
 
 	<div class="q-container site-footer__bottom">

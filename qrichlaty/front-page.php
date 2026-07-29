@@ -141,6 +141,7 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 		$default_pack_index = count( $pack_cards ) > 1 ? 1 : 0;
 		$default_pack       = $pack_cards[ $default_pack_index ];
 		$default_weight     = qrichlaty_preferred_weight_choice( $default_pack['weights'] );
+		$delivery_zones     = qrichlaty_delivery_zones();
 		?>
 		<section class="packs" id="packs" aria-labelledby="packs-title">
 			<?php if ( $page_ornament_id ) : ?>
@@ -176,10 +177,7 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 											<?php endforeach; ?>
 										<?php else : ?>
 											<figure class="pack-card__slide is-active" data-carousel-slide aria-hidden="false">
-												<span class="q-graphic-placeholder pack-card__image-placeholder" aria-hidden="true">
-													<strong><?php esc_html_e( 'GALERIE PRODUIT', 'qrichlaty' ); ?></strong>
-													<small><?php esc_html_e( '1600 × 900 px', 'qrichlaty' ); ?></small>
-												</span>
+												<span class="pack-card__image-placeholder" aria-hidden="true"></span>
 											</figure>
 										<?php endif; ?>
 									</div>
@@ -194,13 +192,11 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 										</div>
 									<?php endif; ?>
 								</div>
-								<span class="pack-card__badge" aria-hidden="true">
-									<?php if ( $pack['badge_id'] ) : ?>
+								<?php if ( $pack['badge_id'] ) : ?>
+									<span class="pack-card__badge" aria-hidden="true">
 										<?php echo wp_get_attachment_image( $pack['badge_id'], 'thumbnail', false, array( 'alt' => '', 'loading' => 'lazy' ) ); ?>
-									<?php else : ?>
-										<span class="q-graphic-placeholder">SVG</span>
-									<?php endif; ?>
-								</span>
+									</span>
+								<?php endif; ?>
 								<span class="pack-card__selected-mark" aria-hidden="true"></span>
 							</div>
 
@@ -208,6 +204,13 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 								<h3><?php echo esc_html( $pack['title'] ); ?> <span aria-hidden="true">/</span> <span class="q-arabic" lang="ar" dir="rtl"><?php echo esc_html( $pack['arabic'] ); ?></span></h3>
 								<p class="pack-card__description"><?php echo esc_html( $pack['description'] ); ?></p>
 								<p class="pack-card__price"><?php echo esc_html( $pack['price'] ); ?></p>
+
+								<?php if ( $pack['details_html'] ) : ?>
+									<details class="pack-card__details">
+										<summary><?php esc_html_e( 'Détails du pack', 'qrichlaty' ); ?> <span class="q-arabic" lang="ar" dir="rtl">تفاصيل الباك</span></summary>
+										<div class="pack-card__details-content"><?php echo wp_kses_post( $pack['details_html'] ); ?></div>
+									</details>
+								<?php endif; ?>
 
 								<button class="q-button pack-card__choose" type="button" data-choose-pack>
 									<span><?php esc_html_e( 'Choisir ce pack', 'qrichlaty' ); ?></span>
@@ -225,11 +228,13 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 				<div class="quick-order" id="commande-rapide" data-quick-order>
 					<form class="quick-order__form" id="qrichlaty-quick-order" data-quick-order-form novalidate>
 						<header class="quick-order__heading">
+							<p class="quick-order__progress" data-order-progress><?php esc_html_e( 'Étape 1 sur 2', 'qrichlaty' ); ?></p>
 							<h3><?php esc_html_e( 'Commande rapide', 'qrichlaty' ); ?></h3>
 							<p class="q-arabic" lang="ar" dir="rtl">أكد طلبك بسهولة</p>
-							<span><?php esc_html_e( 'Paiement à la livraison • Confirmation via WhatsApp', 'qrichlaty' ); ?></span>
+							<span><?php esc_html_e( 'Paiement à la livraison • Sans création de compte', 'qrichlaty' ); ?></span>
 						</header>
 
+						<div class="quick-order__step is-active" data-order-step="1">
 						<div class="quick-order__fields">
 							<label class="quick-order__field">
 								<span><span><?php esc_html_e( 'Pack sélectionné', 'qrichlaty' ); ?></span><span class="q-arabic quick-order__label-ar" lang="ar" dir="rtl">الباك المختار</span></span>
@@ -258,6 +263,34 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 								</div>
 							</div>
 
+							<label class="quick-order__field quick-order__field--wide">
+								<span><span><?php esc_html_e( 'Zone de livraison', 'qrichlaty' ); ?> <b aria-hidden="true">*</b></span><span class="q-arabic quick-order__label-ar" lang="ar" dir="rtl">منطقة التوصيل</span></span>
+								<select name="delivery_zone" data-delivery-zone required aria-describedby="quick-order-error-delivery-zone">
+									<option value=""><?php esc_html_e( 'Choisissez votre zone', 'qrichlaty' ); ?></option>
+									<?php foreach ( $delivery_zones as $zone_key => $zone ) : ?>
+										<option value="<?php echo esc_attr( $zone_key ); ?>"><?php echo esc_html( sprintf( '%1$s — %2$s DH — %3$s', $zone['label'], number_format_i18n( (float) $zone['fee'], 0 ), $zone['eta'] ) ); ?></option>
+									<?php endforeach; ?>
+								</select>
+								<small class="quick-order__error" id="quick-order-error-delivery-zone" data-error-for="delivery_zone"></small>
+							</label>
+
+							<label class="quick-order__field quick-order__field--wide quick-order__city" data-other-city hidden>
+								<span><span><?php esc_html_e( 'Votre ville', 'qrichlaty' ); ?> <b aria-hidden="true">*</b></span><span class="q-arabic quick-order__label-ar" lang="ar" dir="rtl">مدينتك</span></span>
+								<input type="text" name="city" autocomplete="address-level2" placeholder="Ex: Tanger" aria-describedby="quick-order-error-city">
+								<small class="quick-order__error" id="quick-order-error-city" data-error-for="city"></small>
+							</label>
+						</div>
+
+						<button class="q-button quick-order__add" type="button" data-add-order-line>
+							<span><?php esc_html_e( 'Ajouter ce pack', 'qrichlaty' ); ?></span>
+							<span class="q-arabic" lang="ar" dir="rtl">أضف هذا الباك</span>
+						</button>
+						<button class="q-button q-button--outline quick-order__next" type="button" data-order-next><?php esc_html_e( 'Continuer avec mes informations', 'qrichlaty' ); ?></button>
+						</div>
+
+						<div class="quick-order__step" data-order-step="2" hidden>
+						<div class="quick-order__fields">
+
 							<label class="quick-order__field">
 								<span><span><?php esc_html_e( 'Nom complet', 'qrichlaty' ); ?> <b aria-hidden="true">*</b></span><span class="q-arabic quick-order__label-ar" lang="ar" dir="rtl">الاسم الكامل</span></span>
 								<input type="text" name="name" autocomplete="name" required aria-describedby="quick-order-error-name">
@@ -270,18 +303,15 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 								<small class="quick-order__error" id="quick-order-error-phone" data-error-for="phone"></small>
 							</label>
 
-							<label class="quick-order__field">
-								<span><span><?php esc_html_e( 'Ville', 'qrichlaty' ); ?> <b aria-hidden="true">*</b></span><span class="q-arabic quick-order__label-ar" lang="ar" dir="rtl">المدينة</span></span>
-								<input type="text" name="city" autocomplete="address-level2" placeholder="Casablanca" required aria-describedby="quick-order-error-city">
-								<small class="quick-order__error" id="quick-order-error-city" data-error-for="city"></small>
-							</label>
-
-							<label class="quick-order__field">
+							<label class="quick-order__field quick-order__field--wide">
 								<span><span><?php esc_html_e( 'Adresse complète', 'qrichlaty' ); ?> <b aria-hidden="true">*</b></span><span class="q-arabic quick-order__label-ar" lang="ar" dir="rtl">العنوان الكامل</span></span>
 								<input type="text" name="address" autocomplete="street-address" placeholder="Quartier, rue, numéro…" required aria-describedby="quick-order-error-address">
 								<small class="quick-order__error" id="quick-order-error-address" data-error-for="address"></small>
 							</label>
 
+							<details class="quick-order__optional quick-order__field--wide">
+								<summary><?php esc_html_e( '+ Ajouter un email ou une instruction de livraison', 'qrichlaty' ); ?></summary>
+								<div class="quick-order__optional-fields">
 							<label class="quick-order__field">
 								<span><span><?php esc_html_e( 'Email', 'qrichlaty' ); ?> <em><?php esc_html_e( '(optionnel)', 'qrichlaty' ); ?></em></span><span class="q-arabic quick-order__label-ar" lang="ar" dir="rtl">البريد الإلكتروني</span></span>
 								<input type="email" name="email" autocomplete="email" placeholder="Email optionnel" aria-describedby="quick-order-error-email">
@@ -292,12 +322,11 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 								<span><span><?php esc_html_e( 'Notes', 'qrichlaty' ); ?> <em><?php esc_html_e( '(optionnel)', 'qrichlaty' ); ?></em></span><span class="q-arabic quick-order__label-ar" lang="ar" dir="rtl">ملاحظات</span></span>
 								<textarea name="notes" rows="2" placeholder="Ex: livraison après 18h"></textarea>
 							</label>
+								</div>
+							</details>
 						</div>
-
-						<button class="q-button quick-order__add" type="button" data-add-order-line>
-							<span><?php esc_html_e( 'Ajouter à la commande', 'qrichlaty' ); ?></span>
-							<span class="q-arabic" lang="ar" dir="rtl">أضف إلى الطلب</span>
-						</button>
+						<button class="quick-order__back" type="button" data-order-back>← <?php esc_html_e( 'Modifier ma commande', 'qrichlaty' ); ?></button>
+						</div>
 						<p class="quick-order__form-error" data-order-form-error role="status" aria-live="polite"></p>
 					</form>
 
@@ -306,10 +335,12 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 						<div class="order-summary__lines" data-order-lines>
 							<p class="order-summary__empty" data-order-empty><?php esc_html_e( 'Ajoutez un ou plusieurs packs à votre commande.', 'qrichlaty' ); ?></p>
 						</div>
-						<p class="order-summary__delivery"><span><?php esc_html_e( 'Livraison', 'qrichlaty' ); ?></span><strong><?php esc_html_e( 'À confirmer', 'qrichlaty' ); ?></strong></p>
+						<p class="order-summary__delivery"><span><?php esc_html_e( 'Livraison', 'qrichlaty' ); ?></span><strong data-summary-delivery><?php esc_html_e( 'Choisissez votre zone', 'qrichlaty' ); ?></strong></p>
+						<p class="order-summary__eta" data-summary-eta hidden></p>
 						<div class="order-summary__total"><span><?php esc_html_e( 'Total', 'qrichlaty' ); ?></span><strong data-summary-total>0 DH</strong></div>
 						<p class="order-summary__payment"><span><?php esc_html_e( 'Mode de paiement', 'qrichlaty' ); ?></span><strong><?php esc_html_e( 'Paiement à la livraison', 'qrichlaty' ); ?></strong></p>
-						<button class="q-button order-summary__confirm" type="submit" form="qrichlaty-quick-order" data-order-confirm <?php disabled( ! $whatsapp_number ); ?>><?php esc_html_e( 'Confirmer la commande', 'qrichlaty' ); ?></button>
+						<button class="q-button order-summary__confirm" type="submit" form="qrichlaty-quick-order" data-order-confirm data-next-label="<?php esc_attr_e( 'Continuer', 'qrichlaty' ); ?>" data-confirm-label="<?php esc_attr_e( 'Confirmer ma commande', 'qrichlaty' ); ?>"><?php esc_html_e( 'Continuer', 'qrichlaty' ); ?></button>
+						<p class="order-summary__privacy"><?php esc_html_e( 'Vos informations servent uniquement à confirmer votre commande.', 'qrichlaty' ); ?></p>
 						<a class="q-button q-button--outline order-summary__whatsapp" href="<?php echo esc_url( qrichlaty_get_whatsapp_url() ); ?>" data-order-whatsapp <?php echo $whatsapp_number ? 'target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true"'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed safe attributes. ?>>
 							<?php qrichlaty_whatsapp_icon( 'q-button__icon' ); ?>
 							<span><?php esc_html_e( 'Commander par WhatsApp', 'qrichlaty' ); ?></span>
@@ -319,6 +350,85 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 							<span class="q-arabic" lang="ar" dir="rtl">نتواصل معك عبر واتساب لتأكيد الطلب قبل الإرسال.</span>
 						</p>
 					</aside>
+				</div>
+
+				<div class="packs-proof" aria-label="<?php esc_attr_e( 'Pourquoi choisir Qrichlaty', 'qrichlaty' ); ?>">
+					<strong><?php esc_html_e( 'Pourquoi choisir Qrichlaty', 'qrichlaty' ); ?></strong>
+					<span><?php esc_html_e( 'Commande enregistrée dans WooCommerce', 'qrichlaty' ); ?></span>
+					<span><?php esc_html_e( 'Paiement seulement à la réception', 'qrichlaty' ); ?></span>
+					<span><?php esc_html_e( 'Confirmation avant chaque envoi', 'qrichlaty' ); ?></span>
+				</div>
+			</div>
+		</section>
+
+		<?php
+		$video_showcase_title       = qrichlaty_get_setting( 'video_showcase_title', 'Qrichlaty en images' );
+		$video_showcase_arabic      = qrichlaty_get_setting( 'video_showcase_arabic', 'شوف الجودة عن قرب' );
+		$video_showcase_description = qrichlaty_get_setting( 'video_showcase_description', 'Découvrez de près le produit, sa texture et le soin apporté à chaque pack.' );
+		$video_caption_defaults     = array(
+			'Préparé avec soin',
+			'Découvrez l’intérieur du pack',
+			'Emballé pour vos moments de partage',
+		);
+		$video_showcase_items = array();
+		for ( $number = 1; $number <= 3; $number++ ) {
+			$video_id = absint( qrichlaty_get_setting( 'video_showcase_' . $number . '_video_id' ) );
+			$video_url = $video_id ? wp_get_attachment_url( $video_id ) : '';
+			$mime_type = $video_id ? get_post_mime_type( $video_id ) : '';
+			if ( ! $video_url || 0 !== strpos( (string) $mime_type, 'video/' ) ) {
+				continue;
+			}
+			$poster_id = absint( qrichlaty_get_setting( 'video_showcase_' . $number . '_poster_id' ) );
+			$video_showcase_items[] = array(
+				'url'     => $video_url,
+				'mime'    => $mime_type,
+				'poster'  => $poster_id ? wp_get_attachment_image_url( $poster_id, 'large' ) : '',
+				'caption' => qrichlaty_get_setting( 'video_showcase_' . $number . '_caption', $video_caption_defaults[ $number - 1 ] ),
+			);
+		}
+		if ( ! $video_showcase_items ) {
+			foreach ( $video_caption_defaults as $placeholder_caption ) {
+				$video_showcase_items[] = array(
+					'placeholder' => true,
+					'caption'     => $placeholder_caption,
+				);
+			}
+		}
+		?>
+		<section class="video-showcase" id="videos" aria-labelledby="video-showcase-title">
+			<div class="q-container video-showcase__inner">
+				<header class="video-showcase__heading">
+					<p class="video-showcase__eyebrow"><?php esc_html_e( 'Le produit, sans filtre', 'qrichlaty' ); ?></p>
+					<h2 id="video-showcase-title"><?php echo esc_html( $video_showcase_title ); ?></h2>
+					<p class="q-arabic video-showcase__arabic" lang="ar" dir="rtl"><?php echo esc_html( $video_showcase_arabic ); ?></p>
+					<p class="video-showcase__description"><?php echo esc_html( $video_showcase_description ); ?></p>
+				</header>
+
+				<div class="video-showcase__grid" aria-label="<?php esc_attr_e( 'Vidéos des produits Qrichlaty', 'qrichlaty' ); ?>">
+					<?php foreach ( $video_showcase_items as $index => $video_item ) : ?>
+						<?php $is_video_placeholder = ! empty( $video_item['placeholder'] ); ?>
+						<figure class="video-card<?php echo $is_video_placeholder ? ' video-card--placeholder' : ''; ?>"<?php echo $is_video_placeholder ? '' : ' data-video-card data-video-caption="' . esc_attr( $video_item['caption'] ) . '"'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Dynamic attributes are escaped. ?>>
+							<div class="video-card__frame">
+								<?php if ( $is_video_placeholder ) : ?>
+									<div class="video-card__placeholder" aria-hidden="true">
+										<span><?php esc_html_e( 'VIDEO PRODUIT', 'qrichlaty' ); ?></span>
+										<small><?php esc_html_e( '1080 x 1920 px MP4', 'qrichlaty' ); ?></small>
+									</div>
+								<?php else : ?>
+									<video controls playsinline preload="none"<?php echo $video_item['poster'] ? ' poster="' . esc_url( $video_item['poster'] ) . '"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped poster URL. ?> disablepictureinpicture controlslist="nodownload noremoteplayback" aria-label="<?php echo esc_attr( $video_item['caption'] ); ?>">
+										<source src="<?php echo esc_url( $video_item['url'] ); ?>" type="<?php echo esc_attr( $video_item['mime'] ); ?>">
+										<?php esc_html_e( 'Votre navigateur ne peut pas lire cette vidéo.', 'qrichlaty' ); ?>
+									</video>
+									<button class="video-card__play" type="button" data-video-play data-label-play="<?php esc_attr_e( 'Lire la vidéo', 'qrichlaty' ); ?>" data-label-pause="<?php esc_attr_e( 'Mettre la vidéo en pause', 'qrichlaty' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: video caption. */ __( 'Lire la vidéo : %s', 'qrichlaty' ), $video_item['caption'] ) ); ?>">
+										<span aria-hidden="true"></span>
+									</button>
+								<?php endif; ?>
+							</div>
+							<?php if ( $video_item['caption'] ) : ?>
+								<figcaption><span><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span><?php echo esc_html( $video_item['caption'] ); ?></figcaption>
+							<?php endif; ?>
+						</figure>
+					<?php endforeach; ?>
 				</div>
 			</div>
 		</section>
@@ -504,18 +614,22 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 		$testimonials_title = qrichlaty_get_setting( 'testimonials_title', 'Ce que nos clients disent' );
 		$testimonials       = array();
 		$testimonial_defaults = array(
-			array( 'Très bon goût et beaucoup d’élégance.', 'Sara, Casablanca' ),
-			array( 'Parfait avec le thé, toute la famille a aimé !', 'Youssef, Rabat' ),
-			array( 'Commande facile sur WhatsApp et livraison propre.', 'Imane, Tanger' ),
+			array( '', '' ),
+			array( '', '' ),
+			array( '', '' ),
 		);
 		foreach ( $testimonial_defaults as $index => $default ) {
 			$number         = $index + 1;
-			$testimonials[] = array(
+			$testimonial = array(
 				'quote'  => qrichlaty_get_setting( 'testimonial_' . $number . '_quote', $default[0] ),
 				'author' => qrichlaty_get_setting( 'testimonial_' . $number . '_author', $default[1] ),
 			);
+			if ( $testimonial['quote'] && $testimonial['author'] ) {
+				$testimonials[] = $testimonial;
+			}
 		}
 		?>
+		<?php if ( $testimonials && qrichlaty_get_setting( 'testimonials_enabled', 0 ) ) : ?>
 		<section class="testimonials" aria-labelledby="testimonials-title">
 			<?php if ( $page_ornament_id ) : ?>
 				<div class="section-ornaments section-ornaments--testimonials" aria-hidden="true">
@@ -548,6 +662,45 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 				</div>
 			</div>
 		</section>
+		<?php endif; ?>
+
+		<?php
+		$faq_defaults = array(
+			array( 'Dans quelles villes livrez-vous ?', 'Nous livrons partout au Maroc. Choisissez votre zone dans le formulaire pour voir le tarif et le délai estimé.' ),
+			array( 'Comment fonctionne le paiement à la livraison ?', 'Vous réglez votre commande à la réception. Nous vous contactons avant l’envoi pour confirmer les détails.' ),
+			array( 'Quand vais-je recevoir ma commande ?', 'Le délai estimé apparaît dans le récapitulatif dès que vous choisissez votre zone de livraison.' ),
+			array( 'Quels allergènes sont présents ?', 'Consultez les détails de chaque pack. Pour une allergie particulière, contactez-nous avant de commander.' ),
+			array( 'Comment conserver les qrichlat ?', 'Les instructions exactes sont indiquées dans les détails du produit et sur son emballage.' ),
+			array( 'Que faire si le colis arrive endommagé ?', 'Contactez-nous rapidement sur WhatsApp avec votre référence de commande et une photo du colis.' ),
+		);
+		$faqs = array();
+		foreach ( $faq_defaults as $index => $default ) {
+			$number = $index + 1;
+			$question = qrichlaty_get_setting( 'faq_' . $number . '_question', $default[0] );
+			$answer   = qrichlaty_get_setting( 'faq_' . $number . '_answer', $default[1] );
+			if ( $question && $answer ) {
+				$faqs[] = array( 'question' => $question, 'answer' => $answer );
+			}
+		}
+		?>
+		<?php if ( $faqs ) : ?>
+		<section class="faq" aria-labelledby="faq-title">
+			<div class="q-container faq__inner">
+				<header class="faq__heading">
+					<p><?php esc_html_e( 'Avant de commander', 'qrichlaty' ); ?></p>
+					<h2 id="faq-title"><?php esc_html_e( 'Questions fréquentes', 'qrichlaty' ); ?></h2>
+				</header>
+				<div class="faq__list">
+					<?php foreach ( $faqs as $faq ) : ?>
+						<details class="faq__item">
+							<summary><?php echo esc_html( $faq['question'] ); ?></summary>
+							<p><?php echo esc_html( $faq['answer'] ); ?></p>
+						</details>
+					<?php endforeach; ?>
+				</div>
+			</div>
+		</section>
+		<?php endif; ?>
 
 		<?php
 		$cta_title       = qrichlaty_get_setting( 'cta_title', 'Prêt à goûter Qrichlaty ?' );
@@ -576,14 +729,19 @@ $packs_title_ornament_id  = absint( qrichlaty_get_setting( 'packs_title_ornament
 					<?php if ( $cta_image_id ) : ?>
 						<?php echo wp_get_attachment_image( $cta_image_id, 'large', false, array( 'class' => 'final-cta__image', 'alt' => $cta_image_alt, 'loading' => 'lazy' ) ); ?>
 					<?php else : ?>
-						<span class="q-graphic-placeholder final-cta__image-placeholder" aria-hidden="true">
-							<strong><?php esc_html_e( 'IMAGE CTA', 'qrichlaty' ); ?></strong>
-							<small><?php esc_html_e( '1500 × 500 px · ratio 3:1', 'qrichlaty' ); ?></small>
-						</span>
+						<span class="final-cta__image-placeholder" aria-hidden="true"></span>
 					<?php endif; ?>
 				</div>
 			</div>
 		</section>
+
+		<div class="mobile-order-bar" data-mobile-order-bar aria-hidden="true">
+			<div class="mobile-order-bar__copy">
+				<strong data-mobile-order-name><?php esc_html_e( 'Votre pack', 'qrichlaty' ); ?></strong>
+				<span data-mobile-order-price>0 DH</span>
+			</div>
+			<button class="q-button" type="button" data-mobile-order-button><?php esc_html_e( 'Commander', 'qrichlaty' ); ?></button>
+		</div>
 	</div>
 </main>
 <?php
